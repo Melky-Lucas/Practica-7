@@ -66,35 +66,30 @@ app.get('/productos/:id', async (req, res) => {
 // ============================================================
 
 // POST - Crear nuevo producto
-app.post('/productos', (req, res) => {
-    const { nombre, descripcion, precio } = req.body
+app.post('/productos', async (req, res) => {
+    try {
+        const { nombre, descripcion, precio } = req.body
 
-    // Validar que lleguen los tres campos (se compara con undefined para aceptar valores como 0)
-    if (!nombre || !descripcion || precio === undefined || precio === '') {
-        return res.status(400).json({ mensaje: 'Los campos nombre, descripcion y precio son obligatorios' })
+        // Validar que lleguen los tres campos
+        if (!nombre || !descripcion || precio === undefined || precio === '') {
+            return res.status(400).json({ mensaje: 'Los campos nombre, descripcion y precio son obligatorios' })
+        }
+
+        // MongoDB genera el _id automáticamente
+        const nuevoProducto = await Producto.create({
+            nombre,
+            descripcion,
+            precio: parseFloat(precio)
+        })
+
+        res.status(201).json(nuevoProducto)
+    } catch (error) {
+        // Errores de validación del schema (por ejemplo, precio negativo)
+        if (error.name === 'ValidationError') {
+            return res.status(400).json({ mensaje: error.message })
+        }
+        res.status(500).json({ mensaje: 'Error al crear el producto' })
     }
-
-    // Convertir el precio a número
-    const precioNumero = parseFloat(precio)
-
-    // Reto opcional: el precio debe ser un número mayor que cero
-    if (isNaN(precioNumero) || precioNumero <= 0) {
-        return res.status(400).json({ mensaje: 'El precio debe ser un número mayor que cero' })
-    }
-
-    // Generar un id que no se repita: el mayor id existente + 1
-    // (usar productos.length + 1 podría repetir ids después de eliminar productos)
-    const nuevoId = productos.length > 0 ? Math.max(...productos.map(p => p.id)) + 1 : 1
-
-    const nuevoProducto = {
-        id: nuevoId,
-        nombre,
-        descripcion,
-        precio: precioNumero
-    }
-
-    productos.push(nuevoProducto)
-    res.status(201).json(nuevoProducto)
 })
 
 // PUT - Actualizar producto
