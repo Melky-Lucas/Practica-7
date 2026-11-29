@@ -1,22 +1,21 @@
-# Práctica 6 - API REST de productos
+# Práctica 7 - API de productos con MongoDB
 
 ## Cómo ejecutar
 
 ```bash
 npm install
+cp .env.example .env   # y edita MONGODB_URI con tu cadena de conexión
 npm start
 ```
 
-El servidor corre en http://localhost:3000
-
 ## Endpoints
 
-| Método | Ruta              | Estado        |
-|--------|-------------------|---------------|
-| GET    | /productos        | Implementado  |
-| GET    | /productos/:id    | Implementado  |
-| POST   | /productos        | **Por completar** |
-| PUT    | /productos/:id    | **Por completar** |
-| DELETE | /productos/:id    | **Por completar** |
+| Método | Ruta              | Acción                 |
+|--------|-------------------|------------------------|
+| GET    | /productos        | Listar productos       |
+| GET    | /productos/:id    | Obtener por _id        |
+| POST   | /productos        | Crear producto         |
+| PUT    | /productos/:id    | Actualizar producto    |
+| DELETE | /productos/:id    | Eliminar producto      |
 
-Lee el documento de la práctica para ver los requisitos de cada método.
+El archivo `.env` no se sube al repositorio.
