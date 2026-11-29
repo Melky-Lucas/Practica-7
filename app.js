@@ -3,6 +3,7 @@ require('dotenv').config()
 
 const express = require('express')
 const mongoose = require('mongoose')
+const Producto = require('./models/Producto')
 const app = express()
 
 // Conexión a MongoDB (la URI viene del archivo .env, no del código)
@@ -34,20 +35,29 @@ const productos = [
 ]
 
 // GET - Listar todos los productos
-app.get('/productos', (req, res) => {
-    res.json(productos)
+app.get('/productos', async (req, res) => {
+    try {
+        const listaProductos = await Producto.find()
+        res.json(listaProductos)
+    } catch (error) {
+        res.status(500).json({ mensaje: 'Error al obtener los productos' })
+    }
 })
 
 // GET - Obtener un producto por id
-app.get('/productos/:id', (req, res) => {
-    const id = parseInt(req.params.id)
-    const producto = productos.find(p => p.id === id)
+app.get('/productos/:id', async (req, res) => {
+    try {
+        const producto = await Producto.findById(req.params.id)
 
-    if (!producto) {
-        return res.status(404).json({ mensaje: 'Producto no encontrado' })
+        if (!producto) {
+            return res.status(404).json({ mensaje: 'Producto no encontrado' })
+        }
+
+        res.json(producto)
+    } catch (error) {
+        // CastError: el id no tiene un formato válido de MongoDB
+        res.status(400).json({ mensaje: 'Id no valido' })
     }
-
-    res.json(producto)
 })
 
 
