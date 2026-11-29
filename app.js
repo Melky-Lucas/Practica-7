@@ -93,38 +93,36 @@ app.post('/productos', async (req, res) => {
 })
 
 // PUT - Actualizar producto
-app.put('/productos/:id', (req, res) => {
-    const id = parseInt(req.params.id)
-    const indice = productos.findIndex(p => p.id === id)
+app.put('/productos/:id', async (req, res) => {
+    try {
+        const { nombre, descripcion, precio } = req.body
 
-    // Si no existe, devolver 404
-    if (indice === -1) {
-        return res.status(404).json({ mensaje: 'Producto no encontrado' })
+        // Validar que lleguen los tres campos
+        if (!nombre || !descripcion || precio === undefined || precio === '') {
+            return res.status(400).json({ mensaje: 'Los campos nombre, descripcion y precio son obligatorios' })
+        }
+
+        // new: true devuelve el producto ya actualizado; runValidators aplica las reglas del schema
+        const productoActualizado = await Producto.findByIdAndUpdate(
+            req.params.id,
+            { nombre, descripcion, precio: parseFloat(precio) },
+            { new: true, runValidators: true }
+        )
+
+        if (!productoActualizado) {
+            return res.status(404).json({ mensaje: 'Producto no encontrado' })
+        }
+
+        res.status(200).json(productoActualizado)
+    } catch (error) {
+        if (error.name === 'CastError') {
+            return res.status(400).json({ mensaje: 'Id no valido' })
+        }
+        if (error.name === 'ValidationError') {
+            return res.status(400).json({ mensaje: error.message })
+        }
+        res.status(500).json({ mensaje: 'Error al actualizar el producto' })
     }
-
-    const { nombre, descripcion, precio } = req.body
-
-    // Validar que lleguen los tres campos
-    if (!nombre || !descripcion || precio === undefined || precio === '') {
-        return res.status(400).json({ mensaje: 'Los campos nombre, descripcion y precio son obligatorios' })
-    }
-
-    const precioNumero = parseFloat(precio)
-
-    // Reto opcional: el precio debe ser un número mayor que cero
-    if (isNaN(precioNumero) || precioNumero <= 0) {
-        return res.status(400).json({ mensaje: 'El precio debe ser un número mayor que cero' })
-    }
-
-    // Reemplazar los datos conservando el mismo id
-    productos[indice] = {
-        id: id,
-        nombre,
-        descripcion,
-        precio: precioNumero
-    }
-
-    res.status(200).json(productos[indice])
 })
 
 // DELETE - Eliminar producto
