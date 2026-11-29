@@ -126,19 +126,18 @@ app.put('/productos/:id', async (req, res) => {
 })
 
 // DELETE - Eliminar producto
-app.delete('/productos/:id', (req, res) => {
-    const id = parseInt(req.params.id)
-    const indice = productos.findIndex(p => p.id === id)
+app.delete('/productos/:id', async (req, res) => {
+    try {
+        const productoEliminado = await Producto.findByIdAndDelete(req.params.id)
 
-    // Si no existe, devolver 404
-    if (indice === -1) {
-        return res.status(404).json({ mensaje: 'Producto no encontrado' })
+        if (!productoEliminado) {
+            return res.status(404).json({ mensaje: 'Producto no encontrado' })
+        }
+
+        res.json({ mensaje: 'Producto eliminado', producto: productoEliminado })
+    } catch (error) {
+        res.status(400).json({ mensaje: 'Id no valido' })
     }
-
-    // splice devuelve un arreglo con los elementos eliminados; tomamos el primero
-    const eliminado = productos.splice(indice, 1)[0]
-
-    res.json({ mensaje: 'Producto eliminado', producto: eliminado })
 })
 
 
