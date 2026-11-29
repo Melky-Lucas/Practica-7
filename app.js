@@ -16,7 +16,7 @@ app.use(express.json())
 // GET - Listar todos los productos
 app.get('/productos', async (req, res) => {
     try {
-        const listaProductos = await Producto.find()
+        const listaProductos = await Producto.find().sort({ creadoEn: -1 }) // más reciente primero
         res.json(listaProductos)
     } catch (error) {
         res.status(500).json({ mensaje: 'Error al obtener los productos' })
