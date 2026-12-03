@@ -14,6 +14,7 @@ app.use(express.json())
 
 // Montar las rutas
 app.use('/productos', require('./routes/productoRoutes'))
+app.use('/auth', require('./routes/authRoutes'))
 
 const PORT = process.env.PORT || 3000
 
