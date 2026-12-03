@@ -1,0 +1,46 @@
+From e79458add8ea89b26852587ef413599711ba6220 Mon Sep 17 00:00:00 2001
+From: Estudiante <estudiante@example.com>
+Date: Thu, 3 Dec 2026 18:56:09 +0000
+Subject: [PATCH 7/9] feat: middleware verificarToken para validar JWT
+
+---
+ middlewares/auth.js | 27 +++++++++++++++++++++++++++
+ 1 file changed, 27 insertions(+)
+ create mode 100644 middlewares/auth.js
+
+diff --git a/middlewares/auth.js b/middlewares/auth.js
+new file mode 100644
+index 0000000..c538870
+--- /dev/null
++++ b/middlewares/auth.js
+@@ -0,0 +1,27 @@
++const jwt = require('jsonwebtoken')
++
++// Middleware: verifica el token JWT del encabezado Authorization
++const verificarToken = (req, res, next) => {
++    const encabezado = req.headers.authorization
++
++    // Debe existir y tener el formato "Bearer TOKEN"
++    if (!encabezado || !encabezado.startsWith('Bearer ')) {
++        return res.status(401).json({ mensaje: 'Token no proporcionado' })
++    }
++
++    // Quitar la palabra "Bearer " para quedarnos solo con el token
++    const token = encabezado.split(' ')[1]
++
++    try {
++        // Si el token es inválido o expiró, jwt.verify lanza un error
++        const datos = jwt.verify(token, process.env.JWT_SECRET)
++
++        // Guardar los datos del usuario para usarlos en el controlador y continuar
++        req.usuario = datos
++        next()
++    } catch (error) {
++        res.status(401).json({ mensaje: 'Token invalido o expirado' })
++    }
++}
++
++module.exports = verificarToken
+-- 
+2.43.0
+

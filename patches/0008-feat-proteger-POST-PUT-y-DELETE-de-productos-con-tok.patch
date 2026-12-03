@@ -1,0 +1,36 @@
+From 1a84bbd33317cfbb6b37223754da947d65ee1842 Mon Sep 17 00:00:00 2001
+From: Estudiante <estudiante@example.com>
+Date: Thu, 3 Dec 2026 18:56:09 +0000
+Subject: [PATCH 8/9] feat: proteger POST, PUT y DELETE de productos con token
+
+---
+ routes/productoRoutes.js | 11 +++++++----
+ 1 file changed, 7 insertions(+), 4 deletions(-)
+
+diff --git a/routes/productoRoutes.js b/routes/productoRoutes.js
+index aa3720e..92cfe60 100644
+--- a/routes/productoRoutes.js
++++ b/routes/productoRoutes.js
+@@ -7,12 +7,15 @@ const {
+     actualizarProducto,
+     eliminarProducto
+ } = require('../controllers/productoController')
++const verificarToken = require('../middlewares/auth')
+ 
+-// Las rutas solo asocian método + ruta con la función del controlador
++// Rutas públicas (consulta)
+ router.get('/', listarProductos)
+ router.get('/:id', obtenerProducto)
+-router.post('/', crearProducto)
+-router.put('/:id', actualizarProducto)
+-router.delete('/:id', eliminarProducto)
++
++// Rutas protegidas: requieren token JWT válido
++router.post('/', verificarToken, crearProducto)
++router.put('/:id', verificarToken, actualizarProducto)
++router.delete('/:id', verificarToken, eliminarProducto)
+ 
+ module.exports = router
+-- 
+2.43.0
+

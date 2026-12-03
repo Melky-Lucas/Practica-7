@@ -1,0 +1,98 @@
+From 3cfc26bcb1deea88faf751dd4a3d40c3195b7a43 Mon Sep 17 00:00:00 2001
+From: Estudiante <estudiante@example.com>
+Date: Thu, 3 Dec 2026 18:56:09 +0000
+Subject: [PATCH 5/9] feat: POST /auth/registro con contrasena encriptada
+
+---
+ app.js                        |  1 +
+ controllers/authController.js | 51 +++++++++++++++++++++++++++++++++++
+ routes/authRoutes.js          |  7 +++++
+ 3 files changed, 59 insertions(+)
+ create mode 100644 controllers/authController.js
+ create mode 100644 routes/authRoutes.js
+
+diff --git a/app.js b/app.js
+index 0ec449e..d03227f 100644
+--- a/app.js
++++ b/app.js
+@@ -14,6 +14,7 @@ app.use(express.json())
+ 
+ // Montar las rutas
+ app.use('/productos', require('./routes/productoRoutes'))
++app.use('/auth', require('./routes/authRoutes'))
+ 
+ const PORT = process.env.PORT || 3000
+ 
+diff --git a/controllers/authController.js b/controllers/authController.js
+new file mode 100644
+index 0000000..b31aa6d
+--- /dev/null
++++ b/controllers/authController.js
+@@ -0,0 +1,51 @@
++const bcrypt = require('bcryptjs')
++const Usuario = require('../models/Usuario')
++
++// POST /auth/registro - Registrar un usuario nuevo
++const registrar = async (req, res) => {
++    try {
++        const { nombre, email, password } = req.body
++
++        // Validar que lleguen los tres campos (y que sean texto, para evitar objetos raros en la consulta)
++        if (!nombre || !email || !password ||
++            typeof nombre !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
++            return res.status(400).json({ mensaje: 'Los campos nombre, email y password son obligatorios' })
++        }
++
++        // Verificar que el email no esté registrado
++        const usuarioExistente = await Usuario.findOne({ email: email.toLowerCase().trim() })
++        if (usuarioExistente) {
++            return res.status(409).json({ mensaje: 'Ya existe un usuario con ese email' })
++        }
++
++        // Encriptar la contraseña antes de guardarla (10 = rondas de salt)
++        const passwordEncriptada = await bcrypt.hash(password, 10)
++
++        const nuevoUsuario = await Usuario.create({
++            nombre,
++            email,
++            password: passwordEncriptada
++        })
++
++        // Responder SIN la contraseña (ni siquiera encriptada)
++        res.status(201).json({
++            mensaje: 'Usuario registrado',
++            usuario: {
++                _id: nuevoUsuario._id,
++                nombre: nuevoUsuario.nombre,
++                email: nuevoUsuario.email
++            }
++        })
++    } catch (error) {
++        // 11000 = error de índice único de MongoDB (email repetido)
++        if (error.code === 11000) {
++            return res.status(409).json({ mensaje: 'Ya existe un usuario con ese email' })
++        }
++        if (error.name === 'ValidationError') {
++            return res.status(400).json({ mensaje: error.message })
++        }
++        res.status(500).json({ mensaje: 'Error al registrar el usuario' })
++    }
++}
++
++module.exports = { registrar }
+diff --git a/routes/authRoutes.js b/routes/authRoutes.js
+new file mode 100644
+index 0000000..18a41e6
+--- /dev/null
++++ b/routes/authRoutes.js
+@@ -0,0 +1,7 @@
++const express = require('express')
++const router = express.Router()
++const { registrar } = require('../controllers/authController')
++
++router.post('/registro', registrar)
++
++module.exports = router
+-- 
+2.43.0
+

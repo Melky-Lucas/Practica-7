@@ -1,0 +1,65 @@
+From c8261de419038243cf47118ddf2fcd3e82b38f5b Mon Sep 17 00:00:00 2001
+From: Estudiante <estudiante@example.com>
+Date: Thu, 3 Dec 2026 18:56:09 +0000
+Subject: [PATCH 9/9] docs: actualizar README y package.json para la practica 8
+
+---
+ README.md    | 32 ++++++++++++++++++++++++++++++--
+ package.json |  4 ++--
+ 2 files changed, 32 insertions(+), 4 deletions(-)
+
+diff --git a/README.md b/README.md
+index e6c8efc..d08b353 100644
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,31 @@
+-# Práctica 7 - API de productos con MongoDB
++# Práctica 8 - API de productos con MVC y JWT
+ 
+-Base de la Práctica 8.
++## Cómo ejecutar
++
++```bash
++npm install
++cp .env.example .env   # edita MONGODB_URI y JWT_SECRET
++npm start
++```
++
++## Estructura (MVC)
++
++- `models/` schemas de Mongoose (Producto, Usuario)
++- `controllers/` lógica de cada operación
++- `routes/` asocia método y ruta con el controlador
++- `middlewares/auth.js` verifica el token JWT
++
++## Endpoints
++
++| Método | Ruta             | Acceso        |
++|--------|------------------|---------------|
++| POST   | /auth/registro   | Público       |
++| POST   | /auth/login      | Público       |
++| GET    | /productos       | Público       |
++| GET    | /productos/:id   | Público       |
++| POST   | /productos       | Requiere token |
++| PUT    | /productos/:id   | Requiere token |
++| DELETE | /productos/:id   | Requiere token |
++
++Para las rutas protegidas envía el encabezado `Authorization: Bearer TU_TOKEN`.
++El archivo `.env` no se sube al repositorio.
+diff --git a/package.json b/package.json
+index 265be31..054387e 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+-  "name": "practica-6-api-productos",
++  "name": "practica-8-api-productos",
+   "version": "1.0.0",
+-  "description": "Práctica 6 - API REST de productos con Express (completar POST, PUT y DELETE)",
++  "description": "Práctica 8 - API REST de productos con MVC y autenticación JWT",
+   "main": "app.js",
+   "scripts": {
+     "start": "node app.js",
+-- 
+2.43.0
+
